@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>바다가정원</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: linear-gradient(to bottom, #001f3f, #0a4d68, #088395); color: white; }
+        header { background: rgba(0, 31, 63, 0.9); padding: 1.5rem 2rem; position: fixed; width: 100%; top: 0; z-index: 1000; }
+        nav { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; }
+        .logo { font-size: 1.8rem; font-weight: bold; color: #7dd3fc; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: #bae6fd; text-decoration: none; padding: 0.5rem 1rem; border-radius: 5px; transition: all 0.3s; }
+        .nav-links a:hover { background: rgba(125, 211, 252, 0.2); }
+        .hamburger { display: none; flex-direction: column; cursor: pointer; }
+        .hamburger span { width: 25px; height: 3px; background: #7dd3fc; margin: 3px 0; border-radius: 3px; }
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+            .nav-links { position: fixed; left: -100%; top: 70px; flex-direction: column; background: rgba(0, 31, 63, 0.98); width: 100%; padding: 2rem 0; gap: 0; transition: left 0.3s; }
+            .nav-links.active { left: 0; }
+            .nav-links li { padding: 1rem 0; }
+        }
+        .hero { height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.5rem; margin-bottom: 2rem; opacity: 0.9; }
+        .cta-button { display: inline-block; padding: 1rem 2.5rem; background: linear-gradient(135deg, #0ea5e9, #06b6d4); color: white; text-decoration: none; border-radius: 50px; }
+        section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+        .section-title { text-align: center; font-size: 2.5rem; color: #e0f2fe; margin-bottom: 3rem; }
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .feature-card { background: rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 2rem; text-align: center; }
+        .feature-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .gallery-item { height: 250px; border-radius: 15px; background: linear-gradient(135deg, #0ea5e9, #06b6d4); display: flex; align-items: center; justify-content: center; position: relative; }
+        .gallery-content { z-index: 1; text-align: center; background: rgba(0, 0, 0, 0.6); padding: 1rem; border-radius: 10px; }
+        .gallery-emoji { font-size: 3rem; }
+        footer { background: rgba(0, 15, 31, 0.9); color: #bae6fd; text-align: center; padding: 2rem; margin-top: 3rem; }
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); }
+        .modal-content { background: linear-gradient(135deg, #001f3f, #0a4d68); margin: 5% auto; padding: 2rem; border: 2px solid rgba(125, 211, 252, 0.3); border-radius: 20px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+        .close { color: #7dd3fc; float: right; font-size: 2rem; font-weight: bold; cursor: pointer; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; color: #bae6fd; margin-bottom: 0.5rem; }
+        .form-group input, .form-group textarea { width: 100%; padding: 0.8rem; border: 2px solid rgba(125, 211, 252, 0.3); border-radius: 10px; background: rgba(255, 255, 255, 0.1); color: white; font-size: 1rem; }
+        .submit-btn { width: 100%; padding: 1rem; background: linear-gradient(135deg, #0ea5e9, #06b6d4); color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+        .success-message, .error-message { padding: 1rem; border-radius: 10px; margin-bottom: 1rem; text-align: center; display: none; white-space: pre-line; }
+        .success-message { background: rgba(34, 197, 94, 0.2); border: 2px solid rgba(34, 197, 94, 0.5); color: #86efac; }
+        .error-message { background: rgba(239, 68, 68, 0.2); border: 2px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
+        .tab-btn { flex: 1; padding: 1rem; background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(125, 211, 212, 0.3); border-radius: 10px; color: #bae6fd; cursor: pointer; font-weight: bold; }
+        .tab-btn.active { background: rgba(6, 182, 212, 0.3); border-color: #06b6d4; color: white; }
+        .tab-buttons { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+        table { width: 100%; border-collapse: collapse; color: #bae6fd; }
+        table th { background: rgba(6, 182, 212, 0.3); padding: 1rem; text-align: left; }
+        table td { padding: 0.8rem 1rem; border-bottom: 1px solid rgba(125, 211, 252, 0.2); }
+        .island-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        .island-card { background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(125, 211, 252, 0.3); border-radius: 15px; padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .island-card.selected { background: rgba(6, 182, 212, 0.3); border-color: #06b6d4; }
+        .island-icon { font-size: 3rem; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin-top: 1rem; }
+        .calendar-day { aspect-ratio: 1; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(125, 211, 252, 0.3); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; padding: 0.5rem; }
+        .calendar-day.selected { background: rgba(6, 182, 212, 0.4); border-color: #06b6d4; }
+        .calendar-day.disabled { opacity: 0.3; cursor: not-allowed; }
+        .calendar-day.in-range {
+            background: rgba(6, 182, 212, 0.2);
+            border-color: rgba(6, 182, 212, 0.5);
+        }
+        @media (max-width: 768px) {
+            table { font-size: 0.85rem; }
+            table th, table td { padding: 0.5rem 0.3rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🌊 바다가정원</div>
+            <div class="hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" onclick="closeMenu()">홈</a></li>
+                <li><a href="#about" onclick="closeMenu()">소개</a></li>
+                <li><a href="#features" onclick="closeMenu()">특징</a></li>
+                <li><a href="#gallery" onclick="closeMenu()">갤러리</a></li>
+                <li><a href="#" onclick="showModal('reservation'); return false;">예약</a></li>
+                <li><a href="#" onclick="showModal('signup'); return false;">회원가입</a></li>
+                <li><a href="#" onclick="showModal('admin'); return false;">관리자</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div>
+            <h1>바다가정원에 오신 것을 환영합니다</h1>
+            <p>푸른 바다의 평화로움을 정원에서 느껴보세요</p>
+            <a href="#features" class="cta-button">더 알아보기</a>
+        </div>
+    </section>
+
+    <section id="about">
+        <h2 class="section-title">바다가정원이란?</h2>
+        <div style="text-align: center; font-size: 1.2rem; line-height: 2;">
+            <p>바다의 청량함과 정원의 아름다움이 만나는 특별한 공간입니다.</p>
+        </div>
+    </section>
+
+    <section id="features">
+        <h2 class="section-title">특별한 특징</h2>
+        <div class="features">
+            <div class="feature-card"><div class="feature-icon">🌊</div><h3>파도 정원</h3><p>파도를 형상화한 독특한 조경 디자인</p></div>
+            <div class="feature-card"><div class="feature-icon">🐚</div><h3>조개 산책로</h3><p>자연 조개껍데기로 장식된 산책로</p></div>
+            <div class="feature-card"><div class="feature-icon">🌺</div><h3>해양 식물원</h3><p>다양한 해안 식물들</p></div>
+        </div>
+    </section>
+
+    <section id="gallery">
+        <h2 class="section-title">갤러리</h2>
+        <div class="gallery" id="galleryContainer"></div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 바다가정원. All rights reserved.</p>
+    </footer>
+
+    <!-- 회원가입 모달 -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('signup')">&times;</span>
+            <h2>🌊 회원가입</h2>
+            <div id="signupMsg" class="success-message"></div>
+            <form onsubmit="handleSignup(event)">
+                <div class="form-group"><label>이름</label><input type="text" id="signupName" required></div>
+                <div class="form-group"><label>이메일</label><input type="email" id="signupEmail" required></div>
+                <div class="form-group"><label>전화번호</label><input type="tel" id="signupPhone" required></div>
+                <div class="form-group"><label>비밀번호</label><input type="password" id="signupPw" required></div>
+                <button type="submit" class="submit-btn">가입하기</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 관리자 모달 -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content admin-modal">
+            <span class="close" onclick="closeModal('admin')">&times;</span>
+            <h2>🔐 관리자</h2>
+            <div id="adminLogin">
+                <form onsubmit="handleAdminLogin(event)">
+                    <div class="form-group"><label>비밀번호</label><input type="password" id="adminPw" required></div>
+                    <button type="submit" class="submit-btn">로그인</button>
+                </form>
+                <p style="color: #7dd3fc; text-align: center; margin-top: 1rem;">비밀번호: admin1234</p>
+            </div>
+            <div id="adminPanel" style="display:none;">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="showAdminTab(0)">회원</button>
+                    <button class="tab-btn" onclick="showAdminTab(1)">예약</button>
+                    <button class="tab-btn" onclick="showAdminTab(2)">갤러리</button>
+                </div>
+                <div id="adminTab0"><h3 style="color:#7dd3fc;">회원 목록</h3><table><thead><tr><th>이름</th><th>이메일</th></tr></thead><tbody id="memberList"></tbody></table></div>
+                <div id="adminTab1" style="display:none;">
+                    <div style="margin-bottom:1rem;padding:1rem;background:rgba(125,211,252,0.1);border-radius:10px;">
+                        <h3 style="color:#7dd3fc;margin-bottom:0.5rem;">📊 예약 통계</h3>
+                        <p style="color:#bae6fd;">총 예약 수: <span id="totalReserv" style="font-weight:bold;color:#06b6d4;">0</span>건</p>
+                    </div>
+                    <h3 style="color:#7dd3fc;margin-bottom:1rem;">예약 현황</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>예약번호</th>
+                                <th>예약자</th>
+                                <th>연락처</th>
+                                <th>섬</th>
+                                <th>체크인</th>
+                                <th>체크아웃</th>
+                                <th>숙박</th>
+                                <th>예약일시</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reservList"></tbody>
+                    </table>
+                </div>
+                <div id="adminTab2" style="display:none;">
+                    <h3 style="color:#7dd3fc;">갤러리 관리</h3>
+                    <form onsubmit="handleGallery(event)" style="background:rgba(255,255,255,0.05);padding:1rem;border-radius:10px;margin-bottom:1rem;">
+                        <div class="form-group"><label>제목</label><input type="text" id="galTitle" required></div>
+                        <div class="form-group"><label>설명</label><input type="text" id="galDesc" required></div>
+                        <div class="form-group"><label>이미지(이모지)</label><input type="text" id="galImg" required></div>
+                        <button type="submit" class="submit-btn">등록</button>
+                    </form>
+                    <div id="galList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 예약 모달 -->
+    <div id="reservationModal" class="modal">
+        <div class="modal-content admin-modal">
+            <span class="close" onclick="closeModal('reservation')">&times;</span>
+            <h2>🏝️ 예약</h2>
+            <div id="reservMsg" class="success-message"></div>
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="changeMode(0)">섬→날짜</button>
+                <button class="tab-btn" onclick="changeMode(1)">날짜→섬</button>
+            </div>
+            <div id="mode0">
+                <h3 style="color:#7dd3fc;margin-bottom:1rem;">섬 선택</h3>
+                <div class="island-grid" id="islands1"></div>
+                <div id="cal1" style="display:none;margin-top:2rem;">
+                    <h3 style="color:#7dd3fc;margin-bottom:1rem;">날짜 선택 (체크인 → 체크아웃)</h3>
+                    <p style="color:#bae6fd;font-size:0.9rem;margin-bottom:1rem;">먼저 체크인 날짜를 클릭하고, 그 다음 체크아웃 날짜를 클릭하세요</p>
+                    <div class="calendar-grid" id="calendar1"></div>
+                </div>
+            </div>
+            <div id="mode1" style="display:none;">
+                <h3 style="color:#7dd3fc;margin-bottom:1rem;">날짜 선택 (체크인 → 체크아웃)</h3>
+                <p style="color:#bae6fd;font-size:0.9rem;margin-bottom:1rem;">먼저 체크인 날짜를 클릭하고, 그 다음 체크아웃 날짜를 클릭하세요</p>
+                <div class="calendar-grid" id="calendar2"></div>
+                <div id="islands2" style="display:none;margin-top:2rem;">
+                    <h3 style="color:#7dd3fc;margin-bottom:1rem;">섬 선택</h3>
+                    <div class="island-grid" id="islandGrid2"></div>
+                </div>
+            </div>
+            <div id="reservSummary" style="display:none;margin-top:2rem;background:rgba(6,182,212,0.2);padding:1.5rem;border-radius:15px;border:2px solid rgba(6,182,212,0.4);">
+                <h3 style="color:#7dd3fc;text-align:center;margin-bottom:1rem;">📋 예약 정보</h3>
+                <div style="display:flex;justify-content:space-between;color:#bae6fd;margin-bottom:0.5rem;">
+                    <span>섬 이름:</span>
+                    <span id="sumIsland" style="color:#7dd3fc;font-weight:bold;"></span>
+                </div>
+                <div style="display:flex;justify-content:space-between;color:#bae6fd;margin-bottom:0.5rem;">
+                    <span>체크인:</span>
+                    <span id="sumStart" style="color:#7dd3fc;font-weight:bold;"></span>
+                </div>
+                <div style="display:flex;justify-content:space-between;color:#bae6fd;margin-bottom:0.5rem;">
+                    <span>체크아웃:</span>
+                    <span id="sumEnd" style="color:#7dd3fc;font-weight:bold;"></span>
+                </div>
+                <div style="display:flex;justify-content:space-between;color:#bae6fd;margin-bottom:0.5rem;">
+                    <span>숙박일수:</span>
+                    <span id="sumNights" style="color:#7dd3fc;font-weight:bold;"></span>
+                </div>
+                <div style="display:flex;justify-content:space-between;color:#bae6fd;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(125,211,252,0.3);">
+                    <span style="font-size:1.1rem;font-weight:bold;">총 요금:</span>
+                    <span id="sumTotal" style="color:#06b6d4;font-size:1.2rem;font-weight:bold;"></span>
+                </div>
+            </div>
+            <div id="reservForm" style="display:none;margin-top:2rem;">
+                <form onsubmit="handleReserv(event)">
+                    <div class="form-group"><label>예약자</label><input type="text" id="guestName" required></div>
+                    <div class="form-group"><label>전화번호</label><input type="tel" id="guestPhone" required></div>
+                    <button type="submit" class="submit-btn">예약완료</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let members = [], reservations = [], gallery = [
+            {id:1,title:'바다',desc:'푸른 바다',img:'🌊'},
+            {id:2,title:'물고기',desc:'열대 물고기',img:'🐠'},
+            {id:3,title:'야자수',desc:'야자수 숲',img:'🌴'}
+        ];
+        const islands = [
+            {id:1,name:'고성 목섬',icon:'🏝️',price:'120,000원'},
+            {id:2,name:'여수 가막섬',icon:'🌊',price:'150,000원'},
+            {id:3,name:'여수 사도',icon:'🐚',price:'130,000원'}
+        ];
+        let selIsland = null, selStartDate = null, selEndDate = null, mode = 0;
+
+        function toggleMenu() { document.getElementById('navLinks').classList.toggle('active'); }
+        function closeMenu() { document.getElementById('navLinks').classList.remove('active'); }
+        function showModal(type) { document.getElementById(type+'Modal').style.display = 'block'; if(type==='reservation') initReserv(); }
+        function closeModal(type) { document.getElementById(type+'Modal').style.display = 'none'; }
+        
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            members.push({id:members.length+1, name, email, phone:document.getElementById('signupPhone').value});
+            document.getElementById('signupMsg').textContent = name+'님 가입완료!';
+            document.getElementById('signupMsg').style.display = 'block';
+            setTimeout(() => closeModal('signup'), 2000);
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            if(document.getElementById('adminPw').value === 'admin1234') {
+                document.getElementById('adminLogin').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadMembers();
+            } else alert('비밀번호 오류');
+        }
+
+        function showAdminTab(n) {
+            for(let i=0;i<3;i++) {
+                document.getElementById('adminTab'+i).style.display = i===n ? 'block' : 'none';
+                document.querySelectorAll('.tab-btn')[i].classList.toggle('active', i===n);
+            }
+            if(n===0) loadMembers();
+            if(n===1) loadReserv();
+            if(n===2) loadGallery();
+        }
+
+        function loadMembers() {
+            const list = document.getElementById('memberList');
+            list.innerHTML = members.map(m => `<tr><td>${m.name}</td><td>${m.email}</td></tr>`).join('') || '<tr><td colspan="2">회원 없음</td></tr>';
+        }
+
+        function loadReserv() {
+            const list = document.getElementById('reservList');
+            const totalReserv = document.getElementById('totalReserv');
+            
+            if(totalReserv) totalReserv.textContent = reservations.length;
+            
+            if(reservations.length === 0) {
+                list.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:rgba(186,230,253,0.5);">등록된 예약이 없습니다.</td></tr>';
+                return;
+            }
+            
+            list.innerHTML = reservations.map(r => 
+                `<tr>
+                    <td>#${String(r.id).padStart(4, '0')}</td>
+                    <td>${r.name}</td>
+                    <td>${r.phone}</td>
+                    <td>${r.island}</td>
+                    <td>${r.startDate}</td>
+                    <td>${r.endDate}</td>
+                    <td>${r.nights}박</td>
+                    <td>${r.reservedAt || '-'}</td>
+                </tr>`
+            ).join('');
+        }
+
+        function handleGallery(e) {
+            e.preventDefault();
+            gallery.push({
+                id:gallery.length+1,
+                title:document.getElementById('galTitle').value,
+                desc:document.getElementById('galDesc').value,
+                img:document.getElementById('galImg').value
+            });
+            e.target.reset();
+            loadGallery();
+            renderGallery();
+        }
+
+        function loadGallery() {
+            document.getElementById('galList').innerHTML = gallery.map(g => 
+                `<div style="background:rgba(255,255,255,0.1);padding:1rem;border-radius:10px;">
+                    <div style="font-size:3rem;text-align:center;">${g.img}</div>
+                    <h4 style="color:#7dd3fc;">${g.title}</h4>
+                    <p style="font-size:0.9rem;">${g.desc}</p>
+                    <button onclick="delGallery(${g.id})" style="width:100%;margin-top:0.5rem;padding:0.5rem;background:rgba(239,68,68,0.3);border:none;border-radius:5px;color:#fca5a5;cursor:pointer;">삭제</button>
+                </div>`
+            ).join('');
+        }
+
+        function delGallery(id) {
+            if(confirm('삭제하시겠습니까?')) {
+                gallery = gallery.filter(g => g.id !== id);
+                loadGallery();
+                renderGallery();
+            }
+        }
+
+        function renderGallery() {
+            document.getElementById('galleryContainer').innerHTML = gallery.map(g => 
+                `<div class="gallery-item">
+                    <div class="gallery-content">
+                        <div class="gallery-emoji">${g.img}</div>
+                        <div style="font-weight:bold;margin-bottom:0.5rem;">${g.title}</div>
+                        <div style="font-size:0.9rem;">${g.desc}</div>
+                    </div>
+                </div>`
+            ).join('');
+        }
+
+        function changeMode(n) {
+            mode = n;
+            document.getElementById('mode0').style.display = n===0 ? 'block' : 'none';
+            document.getElementById('mode1').style.display = n===1 ? 'block' : 'none';
+            document.querySelectorAll('#reservationModal .tab-btn')[n].classList.add('active');
+            document.querySelectorAll('#reservationModal .tab-btn')[1-n].classList.remove('active');
+            selIsland = null; selStartDate = null; selEndDate = null;
+            document.getElementById('reservForm').style.display = 'none';
+            document.getElementById('reservSummary').style.display = 'none';
+        }
+
+        function initReserv() {
+            renderIslands('islands1');
+            renderCal('calendar1');
+            renderCal('calendar2');
+        }
+
+        function renderIslands(id, dates=null) {
+            let avail = islands;
+            if(dates && dates.start && dates.end) {
+                avail = islands.filter(i => {
+                    return !reservations.some(r => {
+                        if(r.islandId !== i.id) return false;
+                        const rStart = new Date(r.startDate);
+                        const rEnd = new Date(r.endDate);
+                        const sStart = new Date(dates.start);
+                        const sEnd = new Date(dates.end);
+                        return !(sEnd < rStart || sStart > rEnd);
+                    });
+                });
+            }
+            document.getElementById(id).innerHTML = avail.map(i => 
+                `<div class="island-card${selIsland?.id===i.id?' selected':''}" onclick="selectIsland(${i.id},'${id}')">
+                    <div class="island-icon">${i.icon}</div>
+                    <div style="color:#bae6fd;font-weight:bold;">${i.name}</div>
+                    <div style="color:#7dd3fc;font-size:0.9rem;">${i.price}</div>
+                </div>`
+            ).join('') || '<p style="color:rgba(186,230,253,0.5);text-align:center;">해당 기간에 예약 가능한 섬이 없습니다</p>';
+        }
+
+        function selectIsland(id, grid) {
+            selIsland = islands.find(i => i.id === id);
+            const dates = selStartDate && selEndDate ? {start: selStartDate, end: selEndDate} : null;
+            renderIslands(grid, dates);
+            if(mode===0) {
+                document.getElementById('cal1').style.display = 'block';
+                renderCal('calendar1', id);
+            } else if(selStartDate && selEndDate) {
+                updateSummary();
+            }
+        }
+
+        function renderCal(id, islandId=null) {
+            const today = new Date();
+            const days = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+            const start = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
+            let html = '';
+            for(let i=0;i<start;i++) html += '<div></div>';
+            for(let d=1;d<=days;d++) {
+                const date = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const dateObj = new Date(date);
+                const past = dateObj < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                
+                let booked = false;
+                if(islandId) {
+                    booked = reservations.some(r => {
+                        if(r.islandId !== islandId) return false;
+                        const checkDate = new Date(date);
+                        const rStart = new Date(r.startDate);
+                        const rEnd = new Date(r.endDate);
+                        return checkDate >= rStart && checkDate < rEnd;
+                    });
+                }
+                
+                const isStart = selStartDate === date;
+                const isEnd = selEndDate === date;
+                let inRange = false;
+                if(selStartDate && selEndDate) {
+                    const checkDate = new Date(date);
+                    inRange = checkDate > new Date(selStartDate) && checkDate < new Date(selEndDate);
+                }
+                
+                const cls = past ? 'disabled' : booked ? 'booked' : isStart || isEnd ? 'selected' : inRange ? 'in-range' : '';
+                const status = past ? '지남' : booked ? '예약완료' : isStart ? '체크인' : isEnd ? '체크아웃' : '가능';
+                
+                html += `<div class="calendar-day ${cls}" onclick="${!past&&!booked?`selectDate('${date}','${id}')`:''}"">
+                    <div style="font-size:1.2rem;font-weight:bold;">${d}</div>
+                    <div style="font-size:0.7rem;">${status}</div>
+                </div>`;
+            }
+            document.getElementById(id).innerHTML = html;
+        }
+
+        function selectDate(date, cal) {
+            if(!selStartDate || (selStartDate && selEndDate)) {
+                selStartDate = date;
+                selEndDate = null;
+                renderCal(cal, mode===0 ? selIsland?.id : null);
+            } else if(selStartDate && !selEndDate) {
+                if(new Date(date) > new Date(selStartDate)) {
+                    selEndDate = date;
+                    renderCal(cal, mode===0 ? selIsland?.id : null);
+                    if(mode===0 && selIsland) {
+                        updateSummary();
+                    } else if(mode===1) {
+                        document.getElementById('islands2').style.display = 'block';
+                        renderIslands('islandGrid2', {start: selStartDate, end: selEndDate});
+                    }
+                } else {
+                    alert('체크아웃 날짜는 체크인 날짜보다 이후여야 합니다.');
+                }
+            }
+        }
+
+        function updateSummary() {
+            if(!selIsland || !selStartDate || !selEndDate) return;
+            
+            const start = new Date(selStartDate);
+            const end = new Date(selEndDate);
+            const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            const pricePerNight = parseInt(selIsland.price.replace(/[^0-9]/g, ''));
+            const totalPrice = pricePerNight * nights;
+            
+            document.getElementById('sumIsland').textContent = selIsland.name;
+            document.getElementById('sumStart').textContent = selStartDate;
+            document.getElementById('sumEnd').textContent = selEndDate;
+            document.getElementById('sumNights').textContent = nights + '박';
+            document.getElementById('sumTotal').textContent = totalPrice.toLocaleString() + '원';
+            
+            document.getElementById('reservSummary').style.display = 'block';
+            document.getElementById('reservForm').style.display = 'block';
+        }
+
+        function handleReserv(e) {
+            e.preventDefault();
+            const guestName = document.getElementById('guestName').value;
+            const guestPhone = document.getElementById('guestPhone').value;
+            const start = new Date(selStartDate);
+            const end = new Date(selEndDate);
+            const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            
+            reservations.push({
+                id:reservations.length+1,
+                islandId:selIsland.id,
+                island:selIsland.name,
+                startDate:selStartDate,
+                endDate:selEndDate,
+                nights:nights,
+                name:guestName,
+                phone:guestPhone,
+                reservedAt: new Date().toLocaleString('ko-KR')
+            });
+            
+            e.target.reset();
+            document.getElementById('reservMsg').textContent = `${guestName}님, ${selIsland.name} 예약이 완료되었습니다! 🎉\n체크인: ${selStartDate}\n체크아웃: ${selEndDate}\n숙박: ${nights}박`;
+            document.getElementById('reservMsg').style.display = 'block';
+            
+            setTimeout(() => {
+                closeModal('reservation');
+                document.getElementById('reservMsg').style.display = 'none';
+            }, 3000);
+        }
+
+        window.onclick = e => {
+            if(e.target.classList.contains('modal')) e.target.style.display = 'none';
+        };
+
+        renderGallery();
+    </script>
+</body>
+</html>
